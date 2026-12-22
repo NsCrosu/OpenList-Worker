@@ -538,19 +538,28 @@ fsRouter.post("/list", async (c) => {
       if (
         /^(s3|minio|cos|oss|r2|b2|cfr2|cloudflarer2)/.test(normDriverName)
       ) {
+        let addition: any = driver.addition
+        try {
+          if (typeof addition === "string") addition = JSON.parse(addition)
+        } catch {
+          addition = {}
+        }
         // Cloudflare R2 的例外：binding 模式没有预签名能力，直传必然失败，
         // 因此只在解析不到绑定（即实际会走 S3 兼容 API）时才宣告该工具。
         let canSignDirectUpload = true
         if (/^(r2|cfr2|cloudflarer2)$/.test(normDriverName)) {
-          let addition: any = driver.addition
-          try {
-            if (typeof addition === "string") addition = JSON.parse(addition)
-          } catch {
-            addition = {}
-          }
           canSignDirectUpload = r2CanSignDirectUpload(addition, c.env)
         }
-        if (canSignDirectUpload) tools.push("s3_presigned")
+        const directUploadEnabled =
+          addition?.enable_direct_upload === true ||
+          String(addition?.enable_direct_upload || "")
+            .trim()
+            .toLowerCase() === "true"
+        if (canSignDirectUpload) {
+          tools.push("s3_presigned")
+          // 官方前端 Upload 组件检测 "HttpDirect" 才会显示浏览器直传选项
+          if (directUploadEnabled) tools.push("HttpDirect")
+        }
       }
       // 驱动自声明的 direct_upload_tools 字段（驱动扩展点）
       if (Array.isArray(driver.direct_upload_tools)) {

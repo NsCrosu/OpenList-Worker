@@ -17,6 +17,12 @@ import {
 } from "./util"
 import { getDogeCredentials } from "./sigv4"
 
+function toBool(v: any): boolean {
+  if (typeof v === "boolean") return v
+  if (typeof v === "string") return v.trim().toLowerCase() === "true"
+  return Boolean(v)
+}
+
 export function normalizeS3Addition(a: any): S3Addition {
   const norm = { ...(a || {}) } as any
   norm.bucket = (norm.bucket || "").trim()
@@ -30,14 +36,14 @@ export function normalizeS3Addition(a: any): S3Addition {
     norm.root_folder_path = "/" + norm.root_folder_path
   }
   norm.custom_host = (norm.custom_host || "").trim()
-  norm.enable_custom_host_presign = !!norm.enable_custom_host_presign
+  norm.enable_custom_host_presign = toBool(norm.enable_custom_host_presign)
   norm.sign_url_expire = Number(norm.sign_url_expire) || 4
   norm.placeholder = (norm.placeholder || "").trim()
-  norm.force_path_style = !!norm.force_path_style
+  norm.force_path_style = toBool(norm.force_path_style)
   norm.list_object_version = (norm.list_object_version || "v1").toLowerCase()
-  norm.remove_bucket = !!norm.remove_bucket
-  norm.add_filename_to_disposition = !!norm.add_filename_to_disposition
-  norm.enable_direct_upload = !!norm.enable_direct_upload
+  norm.remove_bucket = toBool(norm.remove_bucket)
+  norm.add_filename_to_disposition = toBool(norm.add_filename_to_disposition)
+  norm.enable_direct_upload = toBool(norm.enable_direct_upload)
   norm.direct_upload_host = (norm.direct_upload_host || "").trim()
   norm.user_agent = (norm.user_agent || "").trim()
   norm.order_by = norm.order_by || "name"
